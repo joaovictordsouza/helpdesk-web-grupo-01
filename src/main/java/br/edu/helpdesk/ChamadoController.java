@@ -12,8 +12,13 @@ public class ChamadoController {
  private ResponseEntity<?> erro(int status,String msg){return ResponseEntity.status(status).body(Map.of("mensagem",msg));}
  @GetMapping("/health") public Map<String,String> health(){return Map.of("status","UP");}
  @PostMapping("/chamados") public ResponseEntity<?> criar(@RequestBody Chamado c){
-  // TODO 1: Valide solicitante, descrição, categoria e prioridade no controller. Use service.criar(c) e retorne 201.
-  return erro(501,"Funcionalidade pendente.");
+ 
+  if (vazio(c.getSolicitante()) || vazio(c.getDescricao())
+        || !permitido(c.getCategoria(), "HARDWARE", "REDE", "SOFTWARE")
+        || !permitido(c.getPrioridade(), "BAIXA", "MEDIA", "ALTA")) {
+    return erro(400, "Dados inválidos.");
+}
+return ResponseEntity.status(201).body(service.criar(c));
  }
  @GetMapping("/chamados") public ResponseEntity<?> listar(@RequestParam(required=false) String status){
   if(!vazio(status)&&!permitido(status,"ABERTO","RESOLVIDO")) return erro(400,"Status inválido.");
