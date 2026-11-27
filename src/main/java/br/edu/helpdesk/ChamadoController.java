@@ -12,6 +12,13 @@ public class ChamadoController {
  private ResponseEntity<?> erro(int status,String msg){return ResponseEntity.status(status).body(Map.of("mensagem",msg));}
  @GetMapping("/health") public Map<String,String> health(){return Map.of("status","UP");}
  @PostMapping("/chamados") public ResponseEntity<?> criar(@RequestBody Chamado c){
+    if (vazio(c.solicitante()) || vazio(c.descricao())
+            || !permitido(c.categoria(), "HARDWARE", "REDE", "SOFTWARE")
+            || !permitido(c.prioridade(), "BAIXA", "MEDIA", "ALTA")) {
+        return erro(400, "Dados inválidos.");
+    }
+    return ResponseEntity.status(201).body(service.criar(c));
+}
  
   if (vazio(c.getSolicitante()) || vazio(c.getDescricao())
         || !permitido(c.getCategoria(), "HARDWARE", "REDE", "SOFTWARE")
